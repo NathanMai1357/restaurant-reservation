@@ -229,10 +229,12 @@ public class SeatingChartView extends JFrame {
                 }
                 final String tableId = tokens[0].trim();
                 String capacity = tokens[1].trim();
+                String section = tokens[2].trim();
                 boolean locked = Boolean.parseBoolean(tokens[3].trim());
 
                 JButton tableButton = new JButton("Table " + tableId + ": " + capacity + " seats");
                 tableButton.putClientProperty("locked", locked);
+                tableButton.putClientProperty("section", section);
                 tableButton.setBackground(locked ? Color.GRAY : Color.LIGHT_GRAY);
                 tableButton.setEnabled(false);
                 tableButton.setActionCommand(tableId);
@@ -432,43 +434,35 @@ public class SeatingChartView extends JFrame {
             return;
         }
 
-        /*
-        int size1 = (Integer) partySizeSpinner.getValue();
-        String section = "default";
-        Checkout checkout = new Checkout(
-                client,
-                username,
-                date,
-                start,
-                end,
-                size1,
-                selectedTableId,
-                section
-        );
 
 
-
-        checkout.setVisible(true);
-
-         */
-        Request req = new Request("CREATE_RESERVATION");
-        req.setDate(date);
-        req.setTableId(selectedTableId);
-        req.setStartTime(start);
-        req.setEndTime(end);
         int size = (Integer) partySizeSpinner.getValue();
-        req.setPartySize(size);
-        req.setUsername(username);
-        Response result = client.sendRequest(req);
-        if (result.isSuccess()) {
-            JOptionPane.showMessageDialog(this,
-                    "Reservation created successfully!",
-                    "Success", JOptionPane.INFORMATION_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "Failed to create reservation.\n" + result.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
+
+
+
+
+            String section = "default";
+            if (selectedButton != null) {
+                Object sectionObj = selectedButton.getClientProperty("section");
+                if (sectionObj != null) {
+                    section = (String) sectionObj;
+                }
+            }
+            Checkout checkout = new Checkout(
+                    client,
+                    username,
+                    date,
+                    start,
+                    end,
+                    size,
+                    selectedTableId,
+                    section
+            );
+
+
+            checkout.setVisible(true);
+            dispose();
+
         confirmButton.setEnabled(false);
         selectedButton = null;
         selectedTableId = null;
