@@ -461,8 +461,8 @@ public class SeatingChartView extends JFrame {
     }
 
     private String[] buildTimeOptions() {
-        String[] options = new String[15];
-        LocalTime time = LocalTime.of(16, 0);
+        String[] options = new String[20];
+        LocalTime time = LocalTime.of(11, 0);
         for (int i = 0; i < options.length; i++) {
             options[i] = time.toString();
             time = time.plusMinutes(30);

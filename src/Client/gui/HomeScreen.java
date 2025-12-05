@@ -6,6 +6,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.Arrays;
 import Client.Request;
 import Client.Response;
 
@@ -133,6 +134,7 @@ public class HomeScreen extends JFrame {
         }
 
         String[] reservations = res.getFileData().split("\\R");
+        String[] formatted = formatReservationDisplay(reservations);
         if (reservations.length == 0) {
             JOptionPane.showMessageDialog(this, "You have no reservations.",
                     "Cancel Reservation", JOptionPane.INFORMATION_MESSAGE);
@@ -142,19 +144,24 @@ public class HomeScreen extends JFrame {
         String selected = (String) JOptionPane.showInputDialog(
                 this, "Select a reservation to cancel:",
                 "Cancel Reservation", JOptionPane.PLAIN_MESSAGE,
-                null, reservations, reservations[0]);
+                null, formatted, formatted[0]);
         if (selected == null) {
             return;
         }
-
-        String[] tokens = selected.split(",");
+        int index = Arrays.asList(formatted).indexOf(selected);
+        if (index == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Unable to determine which reservation was selected.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        String[] tokens = reservations[index].split(",");
         if (tokens.length < 6) {
             JOptionPane.showMessageDialog(this,
                     "Invalid reservation entry.", "Error",
                     JOptionPane.ERROR_MESSAGE);
             return;
         }
-
         String reservationId = tokens[0].trim();
 
         // Actually send the cancellation request
@@ -172,4 +179,26 @@ public class HomeScreen extends JFrame {
                     JOptionPane.ERROR_MESSAGE);
         }
     }
+
+    /**
+     * changes the Reservation display from
+     * */
+    private String[] formatReservationDisplay(String s[]) {
+        int length = s.length;
+        String[] result = new String[length];
+        for (int i = 0; i < length; i++) {
+            String[] p = s[i].split(",");
+            if (p.length < 7)
+                return s;
+            String date = p[2].trim();
+            String start = p[3].trim();
+            String end = p[4].trim();
+            String party = p[5].trim();
+            String table = p[6].trim();
+            result[i] = String.format("Table %s — %s   [%s → %s]   Party: %s",
+                    table, date, start, end, party);
+        }
+        return result;
+    }
+
 }
