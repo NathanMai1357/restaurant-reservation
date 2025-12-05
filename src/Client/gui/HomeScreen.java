@@ -203,11 +203,11 @@ public class HomeScreen extends JFrame {
      * @param s An array of raw reservation entries from the server
      * @return A formatted String array for UI dropdown selection
      */
-    private String[] formatReservationDisplay(String s[]) {
+    private String[] formatReservationDisplay(String[] s) {
         int length = s.length;
         String[] result = new String[length];
         for (int i = 0; i < length; i++) {
-            String p[] = s[i].split(",");
+            String[] p = s[i].split(",");
             if (p.length < 7)
                 return s;
             String date = p[2].trim();
