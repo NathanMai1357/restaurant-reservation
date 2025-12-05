@@ -229,10 +229,12 @@ public class SeatingChartView extends JFrame {
                 }
                 final String tableId = tokens[0].trim();
                 String capacity = tokens[1].trim();
+                String section = tokens[2].trim();
                 boolean locked = Boolean.parseBoolean(tokens[3].trim());
 
                 JButton tableButton = new JButton("Table " + tableId + ": " + capacity + " seats");
                 tableButton.putClientProperty("locked", locked);
+                tableButton.putClientProperty("section", section);
                 tableButton.setBackground(locked ? Color.GRAY : Color.LIGHT_GRAY);
                 tableButton.setEnabled(false);
                 tableButton.setActionCommand(tableId);
@@ -433,18 +435,19 @@ public class SeatingChartView extends JFrame {
         }
 
 
-        Request req = new Request("CREATE_RESERVATION");
-        req.setDate(date);
-        req.setTableId(selectedTableId);
-        req.setStartTime(start);
-        req.setEndTime(end);
-        int size = (Integer) partySizeSpinner.getValue();
-        req.setPartySize(size);
-        req.setUsername(username);
-        Response result = client.sendRequest(req);
-        if (result.isSuccess()) {
 
-           String section = "default";
+        int size = (Integer) partySizeSpinner.getValue();
+
+
+
+
+            String section = "default";
+            if (selectedButton != null) {
+                Object sectionObj = selectedButton.getClientProperty("section");
+                if (sectionObj != null) {
+                    section = (String) sectionObj;
+                }
+            }
             Checkout checkout = new Checkout(
                     client,
                     username,
@@ -457,14 +460,9 @@ public class SeatingChartView extends JFrame {
             );
 
 
-
             checkout.setVisible(true);
             dispose();
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "Failed to create reservation.\n" + result.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
+
         confirmButton.setEnabled(false);
         selectedButton = null;
         selectedTableId = null;
