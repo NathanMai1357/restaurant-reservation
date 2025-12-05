@@ -213,7 +213,10 @@ public class SeatingChartView extends JFrame {
         selectedTableId = null;
         confirmButton.setEnabled(false);
         selectionLabel.setText("Selected table: none");
-
+        if (response == null) {
+            System.out.println("NULL PROBLEMO");
+            return; }
+        System.out.println(response.toString() + " " + response.isSuccess());
         if (response != null && response.isSuccess() && response.getFileData() != null) {
             String[] lines = response.getFileData().split("\\R");
             for (String line : lines) {
@@ -387,14 +390,18 @@ public class SeatingChartView extends JFrame {
                     JOptionPane.WARNING_MESSAGE);
             return;
         }
+
+        LocalTime start;
+        LocalTime end;
+        LocalDate date;
         try {
             String startStr = (String) startTimeBox.getSelectedItem();
-            LocalTime start = LocalTime.parse(startStr);
+            start = LocalTime.parse(startStr);
             String endStr = (String) endTimeBox.getSelectedItem();
-            LocalTime end = LocalTime.parse(endStr);
-            LocalDate date = getSelectedDate();
-            LocalDate todayLD = LocalDate.now();
-            if (date.isBefore(todayLD) || date.isAfter(todayLD.plusDays(7))) {
+            end = LocalTime.parse(endStr);
+            date = getSelectedDate();
+            LocalDate today = LocalDate.now();
+            if (date.isBefore(today) || date.isAfter(today.plusDays(7))) {
                 statusLabel.setText("Date must be within 1 week from today.");
                 return;
             }
@@ -406,7 +413,6 @@ public class SeatingChartView extends JFrame {
                 return;
             }
             if (start.plusMinutes(121).isBefore(end)) {
-                System.out.println(startStr + " end: " + endStr);
                 JOptionPane.showMessageDialog(this,
                         "The reservation cannot be longer than 2 hours.",
                         "Invalid Selection",
@@ -417,7 +423,11 @@ public class SeatingChartView extends JFrame {
 
 
         } catch (Exception e) {
-            e.printStackTrace();
+            JOptionPane.showMessageDialog(this,
+                    "An error has occurred.",
+                    "Invalid Selection",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
         }
 
         String message = "Reservation for Table " + selectedTableId +
@@ -426,6 +436,28 @@ public class SeatingChartView extends JFrame {
                 " on " + getSelectedDate() + ".";
         JOptionPane.showMessageDialog(this, message, "Reservation Summary",
                 JOptionPane.INFORMATION_MESSAGE);
+        Request req = new Request("CREATE_RESERVATION");
+        req.setDate(date);
+        req.setTableId(selectedTableId);
+        req.setStartTime(start);
+        req.setEndTime(end);
+        int size = (Integer) partySizeSpinner.getValue();
+        req.setPartySize(size);
+        req.setUsername(username);
+        Response result = client.sendRequest(req);
+        if (result.isSuccess()) {
+            JOptionPane.showMessageDialog(this,
+                    "Reservation created successfully!",
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Failed to create reservation.\n" + result.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+        confirmButton.setEnabled(false);
+        selectedButton = null;
+        selectedTableId = null;
+        selectionLabel.setText("Selected table: none");
     }
 
     private String[] buildTimeOptions() {
