@@ -15,17 +15,16 @@ import java.time.LocalTime;
  * AdminView - Provides admin functions that match the server's supported actions.
  * <p>
  * Available actions:
- *  - Set restaurant hours
- *  - Set pricing multiplier per section
- *  - Lock / unlock sections
- *  - Add / remove tables
- *  - View seating chart
- *  - View reservations by date
- *  - Logout
+ * - Set restaurant hours
+ * - Set pricing multiplier per section
+ * - Lock / unlock sections
+ * - Add / remove tables
+ * - View seating chart
+ * - View reservations by date
+ * - Logout
  *
- *
- *  @author Nathan Mai mai49
- *  * @version 1.0
+ * @author Nathan Mai mai49
+ * * @version 1.0
  */
 
 public class AdminView extends JFrame implements AdminViewInterface {
@@ -256,6 +255,7 @@ public class AdminView extends JFrame implements AdminViewInterface {
         }
         JOptionPane.showMessageDialog(this, resp.getMessage());
     }
+
     /**
      * Logs out and returns to the login screen if one is available.
      */
