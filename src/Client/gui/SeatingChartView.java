@@ -432,13 +432,6 @@ public class SeatingChartView extends JFrame {
             return;
         }
 
-        CheckoutScreen checkout = new CheckoutScreen(this,
-                selectedTableId,
-                date,
-                start,
-                end,
-                (Integer) partySizeSpinner.getValue());
-        checkout.setVisible(true);
         Request req = new Request("CREATE_RESERVATION");
         req.setDate(date);
         req.setTableId(selectedTableId);
