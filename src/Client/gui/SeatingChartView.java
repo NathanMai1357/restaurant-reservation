@@ -7,9 +7,11 @@ import Client.Response;
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.text.DateFormatter;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -21,15 +23,19 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * SeatingChartView - Simple seating chart viewer for CS 180 Phase 3.
- * Builds a basic Swing window with filters, table buttons, and confirmation flow.
+ * HomeScreen - Landing page after login.
+ * <p>
+ * Displays quick navigation plus real-time table availability
+ * and reservations for the logged-in user.
+ *
+ * @author Srreyansh Sethi sethi64
  */
 public class SeatingChartView extends JFrame implements SeatingChartViewInterface {
 
     private final ClientMain client;
     private final String username;
 
-    private JSpinner dateSpinner;
+    private JFormattedTextField dateField;
     private JComboBox<String> startTimeBox;
     private JComboBox<String> endTimeBox;
     private JSpinner partySizeSpinner;
@@ -47,7 +53,10 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
     private String selectedTableId;
 
     /**
-     * Creates the seating chart view.
+     * Constructs a new SeatingChartView window
+     *
+     * @param client   The client object
+     * @param username The username of the logged-in user.
      */
     public SeatingChartView(ClientMain client, String username) {
         super("Seating Chart");
@@ -90,17 +99,19 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         JPanel header = new JPanel(new BorderLayout());
         JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
 
-        filters.add(new JLabel("Date:"));
+        filters.add(new JLabel("Date (YYYY-MM-DD):"));
+
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+        dateFormat.setLenient(false);
+        DateFormatter dateFormatter = new DateFormatter(dateFormat);
+
         LocalDate today = LocalDate.now();
-        LocalDate maxDate = today.plusDays(7);
-        ZoneId zone = ZoneId.systemDefault();
-        Date startDate = Date.from(today.atStartOfDay(zone).toInstant());
-        Date endDate = Date.from(maxDate.atStartOfDay(zone).toInstant());
-        dateSpinner = new JSpinner(new SpinnerDateModel(startDate, startDate, endDate, Calendar.DAY_OF_MONTH));
-        JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd");
-        dateSpinner.setEditor(dateEditor);
-        dateEditor.getTextField().setColumns(10);
-        filters.add(dateSpinner);
+        Date startDate = Date.from(today.atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+        dateField = new JFormattedTextField(dateFormatter);
+        dateField.setValue(startDate);
+        dateField.setColumns(10);
+        filters.add(dateField);
 
         filters.add(new JLabel("Start:"));
         startTimeBox = new JComboBox<>(buildTimeOptions());
@@ -129,7 +140,7 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
                 handleFilterChange();
             }
         };
-        dateSpinner.addChangeListener(filterChangeListener);
+
         partySizeSpinner.addChangeListener(filterChangeListener);
 
         ActionListener timeChangeListener = new ActionListener() {
@@ -140,6 +151,7 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         };
         startTimeBox.addActionListener(timeChangeListener);
         endTimeBox.addActionListener(timeChangeListener);
+        dateField.addActionListener(timeChangeListener);
 
         header.add(filters, BorderLayout.CENTER);
 
@@ -207,6 +219,11 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         }).start();
     }
 
+    /**
+     * Populates the seating chart grid using the server response.
+     *
+     * @param response The server response containing the seating chart file data.
+     */
     private void updateSeatingChart(Response response) {
         tablePanel.removeAll();
         tableButtons.clear();
@@ -299,6 +316,11 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         }).start();
     }
 
+    /**
+     * Updates the seating chart UI based on the availability results
+     *
+     * @param response The server response
+     */
     private void updateAvailability(Response response) {
         availableTables.clear();
         if (response == null || !response.isSuccess()) {
@@ -358,7 +380,9 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
     }
 
     /**
-     * Handles clicks on table buttons.
+     * Handles user clicks on table buttons.
+     *
+     * @param button The button representing the table clicked by the user.
      */
     private void handleTableSelection(JButton button) {
         String tableId = button.getActionCommand();
@@ -432,33 +456,30 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         }
 
 
-
         int size = (Integer) partySizeSpinner.getValue();
 
 
-
-
-            String section = "default";
-            if (selectedButton != null) {
-                Object sectionObj = selectedButton.getClientProperty("section");
-                if (sectionObj != null) {
-                    section = (String) sectionObj;
-                }
+        String section = "";
+        if (selectedButton != null) {
+            Object sectionObj = selectedButton.getClientProperty("section");
+            if (sectionObj != null) {
+                section = (String) sectionObj;
             }
-            Checkout checkout = new Checkout(
-                    client,
-                    username,
-                    date,
-                    start,
-                    end,
-                    size,
-                    selectedTableId,
-                    section
-            );
+        }
+        Checkout checkout = new Checkout(
+                client,
+                username,
+                date,
+                start,
+                end,
+                size,
+                selectedTableId,
+                section
+        );
 
 
-            checkout.setVisible(true);
-            dispose();
+        checkout.setVisible(true);
+        dispose();
 
         confirmButton.setEnabled(false);
         selectedButton = null;
@@ -466,6 +487,11 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         selectionLabel.setText("Selected table: none");
     }
 
+    /**
+     * Generates a list of time options in 30-minute increments
+     *
+     * @return An array of formatted time strings
+     */
     private String[] buildTimeOptions() {
         String[] options = new String[20];
         LocalTime time = LocalTime.of(11, 0);
@@ -476,15 +502,31 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         return options;
     }
 
+    /**
+     * Attempts to retrieve and parse the currently entered date from the date field.
+     *
+     * @return A LocalDate representing the selected date
+     */
     private LocalDate getSelectedDate() {
-        Object value = dateSpinner.getValue();
-        if (value instanceof java.util.Date) {
-            java.util.Date date = (java.util.Date) value;
-            return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        try {
+            dateField.commitEdit();
+            Object value = dateField.getValue();
+            if (value instanceof Date) {
+                Date date = (Date) value;
+                return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            }
+        } catch (Exception e) {
+            return null;
         }
         return null;
     }
 
+    /**
+     * Parses a string into a LocalTime.
+     *
+     * @param value The time string to parse.
+     * @return The parsed LocalTime
+     */
     private LocalTime parseTime(String value) {
         if (value == null || value.isBlank()) {
             return null;
@@ -492,6 +534,12 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         return LocalTime.parse(value);
     }
 
+    /**
+     * Parses the list of available table IDs from the server.
+     *
+     * @param data response file data
+     * @return A Set of table ID strings
+     */
     private Set<String> parseAvailableIds(String data) {
         Set<String> ids = new HashSet<>();
         if (data == null || data.isBlank()) {
@@ -507,14 +555,23 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         return ids;
     }
 
+    /**
+     * Enables or disables all input controls used for selecting reservation filters
+     *
+     * @param enabled true to enable the controls, false to disable them
+     */
     private void setControlsEnabled(boolean enabled) {
-        dateSpinner.setEnabled(enabled);
+        dateField.setEnabled(enabled);
         startTimeBox.setEnabled(enabled);
         endTimeBox.setEnabled(enabled);
         partySizeSpinner.setEnabled(enabled);
         checkAvailabilityButton.setEnabled(enabled);
     }
 
+    /**
+     * Resets the UI state when a filter changes. Clears the current selection,
+     * resets table button colors, and prompts the user to re-check availability
+     */
     private void handleFilterChange() {
         availableTables.clear();
         for (JButton button : tableButtons) {
@@ -529,6 +586,9 @@ public class SeatingChartView extends JFrame implements SeatingChartViewInterfac
         statusLabel.setText("Filters changed. Run Check Availability.");
     }
 
+    /**
+     * Clears the user’s current table selection
+     */
     private void clearSelection() {
         if (selectedButton != null) {
             if (Boolean.TRUE.equals(selectedButton.getClientProperty("locked"))) {

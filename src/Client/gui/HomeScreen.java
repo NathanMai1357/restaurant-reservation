@@ -7,6 +7,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Arrays;
+
 import Client.Request;
 import Client.Response;
 
@@ -26,7 +27,14 @@ public class HomeScreen extends JFrame {
     private final LoginScreen loginScreen;
 
     /**
-     * Keeps a reference to the calling context and builds the simple menu.
+     * Constructs the HomeScreen for the logged-in user.
+     * <p>
+     * Initializes the frame
+     *
+     * @param client      The client object
+     * @param username    The username of the user who logged in
+     * @param isAdmin     Admin or not
+     * @param loginScreen The login object
      */
     public HomeScreen(ClientMain client, String username, boolean isAdmin, LoginScreen loginScreen) {
         super("Reservation System");
@@ -90,7 +98,11 @@ public class HomeScreen extends JFrame {
     }
 
     /**
-     * Small helper that creates a JButton with the supplied listener.
+     * Creates a styled JButton with the given text and ActionListener
+     *
+     * @param text     The button label
+     * @param listener The listener to invoke
+     * @return A fully constructed JButton.
      */
     private JButton createButton(String text, ActionListener listener) {
         JButton button = new JButton(text);
@@ -99,6 +111,11 @@ public class HomeScreen extends JFrame {
         return button;
     }
 
+    /**
+     * Displays a Message
+     *
+     * @param message The message to display
+     */
     private void showSimpleMessage(String message) {
         JOptionPane.showMessageDialog(this, message, "Information", JOptionPane.INFORMATION_MESSAGE);
     }
@@ -164,7 +181,6 @@ public class HomeScreen extends JFrame {
         }
         String reservationId = tokens[0].trim();
 
-        // Actually send the cancellation request
         Request cancelReq = new Request("CANCEL_RESERVATION");
         cancelReq.setReservationId(reservationId);
         Response cancelRes = client.sendRequest(cancelReq);
@@ -181,8 +197,11 @@ public class HomeScreen extends JFrame {
     }
 
     /**
-     * changes the Reservation display from
-     * */
+     * Formats raw reservation entries into display strings
+     *
+     * @param s An array of raw reservation entries from the server
+     * @return A formatted String array for UI dropdown selection
+     */
     private String[] formatReservationDisplay(String s[]) {
         int length = s.length;
         String[] result = new String[length];
