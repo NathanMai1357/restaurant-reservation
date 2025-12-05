@@ -33,13 +33,13 @@ public class Confirmation extends JFrame implements ConfirmationInterface {
      */
     private void initializeComponents(String reservationId) {
         setTitle("Reservation Confirmed");
-        setSize(550, 350);
+        setSize(600, 400);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
-        mainPanel.setBorder(new EmptyBorder(40, 50, 50, 50));
+        mainPanel.setBorder(new EmptyBorder(50, 60, 60, 60));
 
         // Success icon or checkmark
         JLabel successIcon = new JLabel("✓");
@@ -71,7 +71,7 @@ public class Confirmation extends JFrame implements ConfirmationInterface {
         thankYouLabel.setFont(new Font("Arial", Font.PLAIN, 16));
         thankYouLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         mainPanel.add(thankYouLabel);
-        mainPanel.add(Box.createVerticalStrut(40));
+        mainPanel.add(Box.createVerticalStrut(50));
 
         // Close button
         JButton closeButton = new JButton("Close");
@@ -85,6 +85,7 @@ public class Confirmation extends JFrame implements ConfirmationInterface {
             }
         });
         mainPanel.add(closeButton);
+        mainPanel.add(Box.createVerticalStrut(10));
 
         add(mainPanel);
     }
