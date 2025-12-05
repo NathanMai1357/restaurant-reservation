@@ -18,6 +18,7 @@ import Client.Response;
  * and reservations for the logged-in user.
  *
  * @author Srreyansh Sethi sethi64
+ * @version 3.0
  */
 public class HomeScreen extends JFrame {
 
@@ -206,7 +207,7 @@ public class HomeScreen extends JFrame {
         int length = s.length;
         String[] result = new String[length];
         for (int i = 0; i < length; i++) {
-            String[] p = s[i].split(",");
+            String p[] = s[i].split(",");
             if (p.length < 7)
                 return s;
             String date = p[2].trim();

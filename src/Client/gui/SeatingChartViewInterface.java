@@ -6,6 +6,7 @@ package Client.gui;
  * Defining methods for seatingChartView
  *
  * @author Srreyansh Sethi sethi64
+ * @version 3.0
  */
 public interface SeatingChartViewInterface {
 }

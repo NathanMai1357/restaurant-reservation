@@ -5,7 +5,7 @@ package Client.gui;
  * <p>
  *
  * @author Nathan Mai mai49
- * * @version 1.0
+ * @version 3.0
  */
 
 public interface AdminViewInterface {

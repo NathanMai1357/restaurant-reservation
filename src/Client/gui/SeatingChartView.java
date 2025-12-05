@@ -29,6 +29,7 @@ import java.util.Set;
  * and reservations for the logged-in user.
  *
  * @author Srreyansh Sethi sethi64
+ * @version 3.0
  */
 public class SeatingChartView extends JFrame implements SeatingChartViewInterface {
 

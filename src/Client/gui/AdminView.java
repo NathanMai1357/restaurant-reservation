@@ -24,7 +24,7 @@ import java.time.LocalTime;
  * - Logout
  *
  * @author Nathan Mai mai49
- * * @version 1.0
+ * @version 3.0
  */
 
 public class AdminView extends JFrame implements AdminViewInterface {
