@@ -432,25 +432,7 @@ public class SeatingChartView extends JFrame {
             return;
         }
 
-        /*
-        int size1 = (Integer) partySizeSpinner.getValue();
-        String section = "default";
-        Checkout checkout = new Checkout(
-                client,
-                username,
-                date,
-                start,
-                end,
-                size1,
-                selectedTableId,
-                section
-        );
 
-
-
-        checkout.setVisible(true);
-
-         */
         Request req = new Request("CREATE_RESERVATION");
         req.setDate(date);
         req.setTableId(selectedTableId);
@@ -461,9 +443,22 @@ public class SeatingChartView extends JFrame {
         req.setUsername(username);
         Response result = client.sendRequest(req);
         if (result.isSuccess()) {
-            JOptionPane.showMessageDialog(this,
-                    "Reservation created successfully!",
-                    "Success", JOptionPane.INFORMATION_MESSAGE);
+
+           String section = "default";
+            Checkout checkout = new Checkout(
+                    client,
+                    username,
+                    date,
+                    start,
+                    end,
+                    size,
+                    selectedTableId,
+                    section
+            );
+
+
+
+            checkout.setVisible(true);
         } else {
             JOptionPane.showMessageDialog(this,
                     "Failed to create reservation.\n" + result.getMessage(),
