@@ -35,7 +35,7 @@ Handles communication with the server, sends requests, receives responses, and p
   Where users can create a new account, delete an existing account, and enter details such as username, password, email, and payment information. 
 
 - **HomeScreen.java**
-  Represents the main menu shown after the user logs in. From this screen the suer can manage reservations by opening the seating chart view, cancel one of their existing reservations, or logout. It acts as the central hub of the application.
+  Represents the main menu shown after the user logs in. From this screen the user can manage reservations by opening the seating chart view, cancel one of their existing reservations, or logout. It acts as the central hub of the application.
 
 - **SeatingChartView.java**
   Displays an interactive seating chart for the reservation system. The user selects a date, via the JSpinner, up to 7 days in advance. The user can click an available table to reserve it. Then creates a reservation request. Dialog pops up and checkout screen is now available.   
