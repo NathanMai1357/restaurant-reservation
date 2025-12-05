@@ -1,0 +1,15 @@
+T1,2,Main,false
+T2,2,Main,false
+T4,4,Main,false
+T5,6,Main,false
+T6,6,Main,false
+T7,8,Main,false
+T8,1,Bar,false
+T9,1,Bar,false
+T10,1,Bar,false
+T11,1,Bar,false
+T12,1,Bar,false
+T13,1,Bar,false
+T14,2,Patio,false
+T15,2,Patio,false
+T16,6,Patio,false
