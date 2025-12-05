@@ -459,6 +459,7 @@ public class SeatingChartView extends JFrame {
 
 
             checkout.setVisible(true);
+            dispose();
         } else {
             JOptionPane.showMessageDialog(this,
                     "Failed to create reservation.\n" + result.getMessage(),
