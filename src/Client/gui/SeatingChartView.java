@@ -97,7 +97,9 @@ public class SeatingChartView extends JFrame {
         Date startDate = Date.from(today.atStartOfDay(zone).toInstant());
         Date endDate = Date.from(maxDate.atStartOfDay(zone).toInstant());
         dateSpinner = new JSpinner(new SpinnerDateModel(startDate, startDate, endDate, Calendar.DAY_OF_MONTH));
-        dateSpinner.setEditor(new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd"));
+        JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd");
+        dateSpinner.setEditor(dateEditor);
+        dateEditor.getTextField().setColumns(10);
         filters.add(dateSpinner);
 
         filters.add(new JLabel("Start:"));
@@ -228,7 +230,7 @@ public class SeatingChartView extends JFrame {
                 String capacity = tokens[1].trim();
                 boolean locked = Boolean.parseBoolean(tokens[3].trim());
 
-                JButton tableButton = new JButton(tableId + " (" + capacity + ")");
+                JButton tableButton = new JButton("Table " + tableId + ": " + capacity + " seats");
                 tableButton.putClientProperty("locked", locked);
                 tableButton.setBackground(locked ? Color.GRAY : Color.LIGHT_GRAY);
                 tableButton.setEnabled(false);
@@ -430,12 +432,13 @@ public class SeatingChartView extends JFrame {
             return;
         }
 
-        String message = "Reservation for Table " + selectedTableId +
-                " from " + startTimeBox.getSelectedItem() +
-                " to " + endTimeBox.getSelectedItem() +
-                " on " + getSelectedDate() + ".";
-        JOptionPane.showMessageDialog(this, message, "Reservation Summary",
-                JOptionPane.INFORMATION_MESSAGE);
+        CheckoutScreen checkout = new CheckoutScreen(this,
+                selectedTableId,
+                date,
+                start,
+                end,
+                (Integer) partySizeSpinner.getValue());
+        checkout.setVisible(true);
         Request req = new Request("CREATE_RESERVATION");
         req.setDate(date);
         req.setTableId(selectedTableId);
