@@ -215,10 +215,7 @@ public class SeatingChartView extends JFrame {
         selectedTableId = null;
         confirmButton.setEnabled(false);
         selectionLabel.setText("Selected table: none");
-        if (response == null) {
-            System.out.println("NULL PROBLEMO");
-            return;
-        }
+
         System.out.println(response.toString() + " " + response.isSuccess());
         if (response != null && response.isSuccess() && response.getFileData() != null) {
             String[] lines = response.getFileData().split("\\R");
