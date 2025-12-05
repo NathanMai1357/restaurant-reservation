@@ -24,7 +24,7 @@ import java.util.Set;
  * SeatingChartView - Simple seating chart viewer for CS 180 Phase 3.
  * Builds a basic Swing window with filters, table buttons, and confirmation flow.
  */
-public class SeatingChartView extends JFrame {
+public class SeatingChartView extends JFrame implements SeatingChartViewInterface {
 
     private final ClientMain client;
     private final String username;
