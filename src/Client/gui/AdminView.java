@@ -171,8 +171,28 @@ public class AdminView extends JFrame implements AdminViewInterface {
             showResponse(resp);
             return;
         }
+        String unformatted = resp.getFileData();
+        String[] lines = unformatted.split("\\R");
+        String formatted = "";
+        for (String line : lines) {
+            if (line.trim().isEmpty()) continue;
 
-        JTextArea area = new JTextArea(resp.getFileData());
+            String[] parts = line.split(",");
+            if (parts.length < 4) {
+                formatted += "Invalid entry: " + line + "\n";
+                continue;
+            }
+
+            String table = parts[0].trim();   // T1
+            String party = parts[1].trim();    // 4
+            String section = parts[2].trim();    // Main
+            boolean locked = Boolean.parseBoolean(parts[3].trim());
+
+            formatted += String.format("Table %s, Seats %s, Section %s, Locked - %b\n",
+                    table, party, section, locked);
+        }
+
+        JTextArea area = new JTextArea(formatted);
         area.setEditable(false);
 
         JScrollPane scroll = new JScrollPane(area);
@@ -191,11 +211,38 @@ public class AdminView extends JFrame implements AdminViewInterface {
 
             Response resp = client.sendRequest(req);
 
-            JTextArea area = new JTextArea(resp.getFileData());
+            String raw = resp.getFileData();
+            String[] lines = raw.split("\\R");
+
+            String formatted = "";
+
+            for (String line : lines) {
+                if (line.trim().isEmpty()) continue;
+
+                // id,username,date,start,end,party,table,deposit
+                String[] p = line.split(",");
+                if (p.length < 8) {
+                    formatted += "Invalid entry: " + line + "\n";
+                    continue;
+                }
+                formatted += "For " + p[1].trim() +
+                        ", Date: " + p[2].trim() +
+                        ", Time: " + p[3].trim() + "–" + p[4].trim() +
+                        ", Party Size: " + p[5].trim() +
+                        ", Table: " + p[6].trim() +
+                        ", Deposit: $" + p[7].trim() +
+                        ", Res ID: " + p[0] + "\n";
+            }
+
+            JTextArea area = new JTextArea(formatted);
             area.setEditable(false);
 
-            JOptionPane.showMessageDialog(this, new JScrollPane(area),
-                    "Reservations on " + date, JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    new JScrollPane(area),
+                    "Reservations on " + date,
+                    JOptionPane.INFORMATION_MESSAGE
+            );
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Invalid date format");
