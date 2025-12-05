@@ -217,7 +217,8 @@ public class SeatingChartView extends JFrame {
         selectionLabel.setText("Selected table: none");
         if (response == null) {
             System.out.println("NULL PROBLEMO");
-            return; }
+            return;
+        }
         System.out.println(response.toString() + " " + response.isSuccess());
         if (response != null && response.isSuccess() && response.getFileData() != null) {
             String[] lines = response.getFileData().split("\\R");
@@ -423,7 +424,6 @@ public class SeatingChartView extends JFrame {
             }
 
 
-
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this,
                     "An error has occurred.",
@@ -432,6 +432,25 @@ public class SeatingChartView extends JFrame {
             return;
         }
 
+        /*
+        int size1 = (Integer) partySizeSpinner.getValue();
+        String section = "default";
+        Checkout checkout = new Checkout(
+                client,
+                username,
+                date,
+                start,
+                end,
+                size1,
+                selectedTableId,
+                section
+        );
+
+
+
+        checkout.setVisible(true);
+
+         */
         Request req = new Request("CREATE_RESERVATION");
         req.setDate(date);
         req.setTableId(selectedTableId);
