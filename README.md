@@ -248,5 +248,8 @@ This will start the client application and automatically attempt to connect to t
 3.	Use the Login Screen
 Once the client launches, a login screen will appear. From here, follow the on-screen prompts to either log in with an existing account or register a new one.
 
-Jack McCormick - Submitted Report on Brightspace
-Jack McCormick - Submitted Vocareum workspace
+**Jack McCormick - Submitted Report on Brightspace**
+
+**Jack McCormick - Submitted Vocareum workspace**
+
+**Jack McCormick - Submitted Presentation Link on BrightSpace**
