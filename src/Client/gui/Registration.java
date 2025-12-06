@@ -129,7 +129,7 @@ public class Registration extends JFrame implements RegistrationInterface {
     /**
      * Handles the registration process for a new user.
      */
-    public void handleRegister() {
+    private void handleRegister() {
         String username = usernameField.getText().trim();
         String password = passwordField.getText().trim();
         String confirmPassword = confirmPasswordField.getText().trim();
@@ -178,7 +178,7 @@ public class Registration extends JFrame implements RegistrationInterface {
      * asks the user to confirm deletion, sends a delete request to the server.
      *
      */
-    public void handleDelete() {
+    private void handleDelete() {
         String username = usernameField.getText().trim();
         String password = passwordField.getText().trim();
 
