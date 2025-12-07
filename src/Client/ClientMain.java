@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 // Not error checking because this will be handled in the GUI
 
+//USING PORT 4231
 /**
  * ClientMain - handles the basic operations a client can perform
  * <p>
@@ -96,7 +97,7 @@ public class ClientMain {
      */
     public static void main(String[] args) {
         ClientMain client = new ClientMain();
-        boolean connected = client.connect("LocalHost", 4321);
+        boolean connected = client.connect("LocalHost", 4231);
 
         if (!connected) {
             System.err.println("Unable to connect to server");
