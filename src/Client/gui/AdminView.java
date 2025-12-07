@@ -33,6 +33,13 @@ public class AdminView extends JFrame implements AdminViewInterface {
     private final String adminName;
     private final LoginScreen loginScreen;
 
+    /**
+     * Constructs a new AdminView window for managing administrative restaurant functions
+     *
+     * @param client      the ClientMain object used to send requests to the server
+     * @param adminName   the name of the currently logged-in admin user
+     * @param loginScreen the login screen to return to upon logout
+     */
     public AdminView(ClientMain client, String adminName, LoginScreen loginScreen) {
         super("Admin Tools");
         this.client = client;
@@ -41,6 +48,9 @@ public class AdminView extends JFrame implements AdminViewInterface {
         buildUi();
     }
 
+    /**
+     * Builds the full Admin GUI layout including header and action buttons.
+     */
     private void buildUi() {
         setSize(500, 400);
         setLocationRelativeTo(null);
@@ -69,6 +79,13 @@ public class AdminView extends JFrame implements AdminViewInterface {
         setVisible(true);
     }
 
+    /**
+     * Creates a styled JButton and attaches an ActionListener.
+     *
+     * @param text     the displayed text on the button
+     * @param listener the action when the button is clicked
+     * @return a JButton instance
+     */
     private JButton createButton(String text, ActionListener listener) {
         JButton b = new JButton(text);
         b.setFont(new Font("Arial", Font.PLAIN, 20));
@@ -78,6 +95,10 @@ public class AdminView extends JFrame implements AdminViewInterface {
 
     //Admin actions start here:
 
+    /**
+     * Prompts the admin for opening and closing times and sends a SET_HOURS
+     * request to the server
+     */
     private void setHours() {
         String openStr = JOptionPane.showInputDialog(this, "Opening time (HH:mm):");
         String closeStr = JOptionPane.showInputDialog(this, "Closing time (HH:mm):");
@@ -97,6 +118,10 @@ public class AdminView extends JFrame implements AdminViewInterface {
         }
     }
 
+    /**
+     * Prompts the admin for a section name and a pricing multiplier, then sends
+     * a SET_PRICING request to the server
+     */
     private void setPricing() {
         String section = JOptionPane.showInputDialog(this, "Section name:");
         String multiplierStr = JOptionPane.showInputDialog(this, "Multiplier:");
@@ -115,6 +140,10 @@ public class AdminView extends JFrame implements AdminViewInterface {
         }
     }
 
+    /**
+     * Prompts the admin for a section name and sends a LOCK_SECTION request
+     * to the server
+     */
     private void lockSection() {
         String section = JOptionPane.showInputDialog(this, "Section to lock:");
         if (section == null || section.isBlank())
@@ -124,6 +153,10 @@ public class AdminView extends JFrame implements AdminViewInterface {
         showResponse(client.sendRequest(req));
     }
 
+    /**
+     * Prompts the admin for a section name and sends an UNLOCK_SECTION request
+     * to the server. Displays the server's response.
+     */
     private void unlockSection() {
         String section = JOptionPane.showInputDialog(this, "Section to unlock:");
 
@@ -133,6 +166,10 @@ public class AdminView extends JFrame implements AdminViewInterface {
         showResponse(client.sendRequest(req));
     }
 
+    /**
+     * Prompts the admin for table creation details (ID, capacity, section)
+     * and sends an ADD_TABLE request to the server
+     */
     private void addTable() {
         String id = JOptionPane.showInputDialog(this, "Table ID:");
         String capStr = JOptionPane.showInputDialog(this, "Capacity:");
@@ -153,6 +190,10 @@ public class AdminView extends JFrame implements AdminViewInterface {
         }
     }
 
+    /**
+     * Prompts the admin for a table ID and sends a REMOVE_TABLE request
+     * to the server. Shows the server's response.
+     */
     private void removeTable() {
         String id = JOptionPane.showInputDialog(this, "Table ID to remove:");
 
@@ -162,6 +203,10 @@ public class AdminView extends JFrame implements AdminViewInterface {
         showResponse(client.sendRequest(req));
     }
 
+    /**
+     * Retrieves the current seating chart from the server and formats it
+     * into a human-readable table
+     */
     private void viewSeatingChart() {
         Request req = new Request("GET_SEATING_CHART");
         Response resp = client.sendRequest(req);
@@ -199,6 +244,11 @@ public class AdminView extends JFrame implements AdminViewInterface {
         JOptionPane.showMessageDialog(this, scroll, "Seating Chart", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    /**
+     * Prompts the admin for a date and sends a GET_RESERVATIONS_BY_DATE Request
+     * <p>
+     * Ensures the date is valid before sending.
+     */
     private void viewByDate() {
         String dateStr = JOptionPane.showInputDialog(this, "Date (YYYY-MM-DD):");
 
@@ -248,6 +298,12 @@ public class AdminView extends JFrame implements AdminViewInterface {
         }
     }
 
+    /**
+     * Displays a generic server response message. If the response object is null,
+     * notifies the user that the server did not return a response
+     *
+     * @param resp the Response returned by the server, may be null
+     */
     private void showResponse(Response resp) {
         if (resp == null) {
             JOptionPane.showMessageDialog(this, "No response from server.");
